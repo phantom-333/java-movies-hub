@@ -13,45 +13,43 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class MoviesApiTest {
     static MoviesServer server;
+    static HttpClient client;
+    static final String SERVER_ADDRESS = "http://localhost:8080";
 
     @BeforeAll
     static void beforeAll() {
         server = new MoviesServer();
+        server.start();
+        client = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(2))
+                .build();
     }
 
     @BeforeEach
     void beforeEach() {
-        server.start();
+
     }
 
     @AfterEach
     void afterEach() {
-        server.stop();
+
     }
 
     @AfterAll
     static void afterAll() {
-
+        server.stop();
     }
 
     @Test
     void getMovies_whenEmpty_returnsEmptyArray() throws Exception {
-        HttpClient client = HttpClient.newBuilder()
-                            .connectTimeout(Duration.ofSeconds(20))
-                            .build();
-        //URI url = URI.create("https://localhost:8080/movies");
-        URI url = URI.create("https://ya.ru");
+        URI url = URI.create(SERVER_ADDRESS + "/movies");
         HttpRequest req = HttpRequest.newBuilder()
                             .GET()
                             .uri(url)
                             .version(HttpClient.Version.HTTP_1_1)
                             .header("Accept", "application/json")
                             .build();
-
-        // Обработчик тела запроса
-        HttpResponse.BodyHandler<String> responseBodyHandler =
-                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8);
-        // Отправьте запрос
+        HttpResponse.BodyHandler<String> responseBodyHandler = HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8);
         HttpResponse<String> resp = client.send(req, responseBodyHandler);
 
         // Допишите проверку кода ответа
@@ -60,7 +58,7 @@ public class MoviesApiTest {
         // Допишите проверку заголовка Content-Type
         String contentTypeHeaderValue =
                 resp.headers().firstValue("Content-Type").orElse("");
-        assertEquals(contentTypeHeaderValue, "application/json; charset=UTF-8",
+        assertEquals( "application/json; charset=UTF-8", contentTypeHeaderValue,
         "Content-Type должен содержать формат данных и кодировку");
 
         // проверка, что был возвращён массив
