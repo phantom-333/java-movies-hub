@@ -1,43 +1,30 @@
 package ru.practicum.moviehub.http;
 
-import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpHandler;
+import static java.net.HttpURLConnection.*;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.URI;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 public class MoviesHttpHandler extends BaseHttpHandler {
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
-
-
-        /*
-        List<String> contentTypeValues = headers.get("Content-type");
-        if ((contentTypeValues != null) && (contentTypeValues.contains("application/json"))) {
-            System.out.println("Это JSON!");
-        }
-        */
-
         String response;
         int statusCode;
         String method = exchange.getRequestMethod();
         switch(method) {
             case "GET":
                 response = handleGetRequest(exchange);
-                statusCode = 200;
+                statusCode = HTTP_OK;
                 break;
             case "POST":
+                if (!checkContentType(exchange)) return;
                 response = handlePostRequest(exchange);
-                statusCode = 200;
+                statusCode = HTTP_CREATED;
                 break;
             default:
-                sendNoContent(exchange, 405);
+                sendNoContent(exchange, HTTP_BAD_METHOD);
                 return;
         }
         sendJson(exchange, statusCode, response);

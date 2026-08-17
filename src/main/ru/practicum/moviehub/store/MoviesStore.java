@@ -25,24 +25,29 @@ public class MoviesStore {
         ArrayList<String> details = new ArrayList<>();
         if (title.isBlank()) {
             details.add("Название фильма не должно быть пустым");
-        }
-        if (title.length() > MAX_TITLE_LENGTH) {
+        } else if (title.length() > MAX_TITLE_LENGTH) {
             details.add("Название фильма должно быть не длиннее " + MAX_TITLE_LENGTH + " символов");
         }
+        int max_year_release = LocalDate.now().getYear() + 1;
         if (year < FIRST_MOVIE_YEAR) {
             details.add("Год выпуска фильма не может быть ранее " + FIRST_MOVIE_YEAR + " года");
-        }
-        int max_year_release = LocalDate.now().getYear() + 1;
-        if (year > (LocalDate.now().getYear() + 1)) {
+        } else if (year > (LocalDate.now().getYear() + 1)) {
             details.add("Год выпуска фильма не должен быть позднее " + max_year_release + " года");
         }
-        if (details.size() > 0) {
+        if (!details.isEmpty()) {
             errorResponse = new ErrorResponse("Ошибка валидации", List.copyOf(details));
             throw new MovieValidationException("Ошибка валидации");
         }
-
         Movie newMovie = new Movie(title, year);
         movies.put(newMovie.hashCode(), newMovie);
+    }
+
+    public void addMovie(Movie newMovie) throws MovieValidationException {
+        addMovie(newMovie.getTitle(), newMovie.getYear());
+    }
+
+    public List<Movie> getAllMovies() {
+        return List.copyOf(movies.values());
     }
 
     public Optional<ErrorResponse> getErrorResponse() {

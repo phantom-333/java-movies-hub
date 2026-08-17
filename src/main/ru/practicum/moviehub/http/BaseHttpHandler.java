@@ -7,6 +7,10 @@ import com.sun.net.httpserver.HttpHandler;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+
+import static java.net.HttpURLConnection.HTTP_BAD_METHOD;
+import static java.net.HttpURLConnection.HTTP_UNSUPPORTED_TYPE;
 
 public abstract class BaseHttpHandler implements HttpHandler {
     protected static final String CT_JSON = "application/json; charset=UTF-8";
@@ -23,5 +27,15 @@ public abstract class BaseHttpHandler implements HttpHandler {
 
     protected void sendNoContent(HttpExchange exchange, int statusCode) throws IOException {
         exchange.sendResponseHeaders(statusCode, -1);
+    }
+
+    public boolean checkContentType(HttpExchange exchange) throws IOException {
+        Headers headers = exchange.getRequestHeaders();
+        List<String> contentTypeValues = headers.get("Content-type");
+        if ((contentTypeValues != null) && (!contentTypeValues.contains("application/json"))) {
+            exchange.sendResponseHeaders(HTTP_UNSUPPORTED_TYPE, -1);
+            return false;
+        }
+        return true;
     }
 }
