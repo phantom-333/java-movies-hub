@@ -22,6 +22,6 @@ public abstract class BaseHttpHandler implements HttpHandler {
     }
 
     protected void sendNoContent(HttpExchange exchange, int statusCode) throws IOException {
-        exchange.sendResponseHeaders(statusCode, 0);
+        exchange.sendResponseHeaders(statusCode, -1);
     }
 }
