@@ -370,6 +370,8 @@ public class MoviesApiTest {
     void getMoviesById_returnsMovie() throws Exception {
         Movie gentlemen = new Movie("Джентльмены", 2019);
         moviesStore.addMovie(gentlemen);
+        moviesStore.addMovie("Области тьмы", 2011);
+        moviesStore.addMovie("Джокер", 2019);
         Gson gson = new Gson();
 
         URI url = URI.create(SERVER_ADDRESS + "/movies/" + gentlemen.hashCode());
@@ -402,7 +404,6 @@ public class MoviesApiTest {
 
     @Test
     void getMoviesByNonExistentId_returnsNotFound_404() throws Exception {
-        Gson gson = new Gson();
         URI url = URI.create(SERVER_ADDRESS + "/movies/0");
         HttpRequest req = HttpRequest.newBuilder()
                 .GET()
@@ -419,7 +420,6 @@ public class MoviesApiTest {
 
     @Test
     void getMoviesByWrongId_returnsBadRequest_400() throws Exception {
-        Gson gson = new Gson();
         URI url = URI.create(SERVER_ADDRESS + "/movies/Чебурашка");
         HttpRequest req = HttpRequest.newBuilder()
                 .GET()
@@ -433,6 +433,83 @@ public class MoviesApiTest {
         assertEquals(400, response.statusCode(), "GET /movies должен вернуть 400");
         assertEquals("Некорректный ID", response.body(), "Ответ сервера не соответствует спецификации");
     }
+
+    @Test
+    void deleteMoviesById_returns_204() throws Exception {
+        Movie gentlemen = new Movie("Джентльмены", 2019);
+        moviesStore.addMovie(gentlemen);
+        URI url = URI.create(SERVER_ADDRESS + "/movies/" + gentlemen.hashCode());
+        HttpRequest req = HttpRequest.newBuilder()
+                .DELETE()
+                .uri(url)
+                .version(HttpClient.Version.HTTP_1_1)
+                .header("Accept", "application/json")
+                .build();
+        HttpResponse.BodyHandler<String> responseBodyHandler = HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8);
+        HttpResponse<String> response = client.send(req, responseBodyHandler);
+
+        assertEquals(204, response.statusCode(), "DELETE /movies должен вернуть 204");
+    }
+
+    @Test
+    void deleteMoviesByWrongId_returns_404() throws Exception {
+        Movie gentlemen = new Movie("Джентльмены", 2019);
+        moviesStore.addMovie(gentlemen);
+        URI url = URI.create(SERVER_ADDRESS + "/movies/0");
+        HttpRequest req = HttpRequest.newBuilder()
+                .DELETE()
+                .uri(url)
+                .version(HttpClient.Version.HTTP_1_1)
+                .header("Accept", "application/json")
+                .build();
+        HttpResponse.BodyHandler<String> responseBodyHandler = HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8);
+        HttpResponse<String> response = client.send(req, responseBodyHandler);
+
+        assertEquals(404, response.statusCode(), "DELETE /movies должен вернуть 404");
+    }
+
+    @Test
+    void getMoviesByYear_returnsMovies() throws Exception {
+        Movie gentlemen = new Movie("Джентльмены", 2019);
+        Movie joker = new Movie("Джокер", 2019);
+        Movie limitless = new Movie("Области тьмы", 2011);
+        moviesStore.addMovie(gentlemen);
+        moviesStore.addMovie(limitless);
+        moviesStore.addMovie(joker);
+        Gson gson = new Gson();
+
+        URI url = URI.create(SERVER_ADDRESS + "/movies?year=2019");
+        HttpRequest req = HttpRequest.newBuilder()
+                .GET()
+                .uri(url)
+                .version(HttpClient.Version.HTTP_1_1)
+                .header("Accept", "application/json")
+                .build();
+        HttpResponse.BodyHandler<String> responseBodyHandler = HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8);
+        HttpResponse<String> response = client.send(req, responseBodyHandler);
+
+        assertEquals(200, response.statusCode(), "GET /movies должен вернуть 200");
+
+        String contentTypeHeaderValue = response.headers().firstValue("Content-Type").orElse("");
+        assertEquals(CONTENT_TYPE, contentTypeHeaderValue,
+                "Content-Type должен содержать формат данных и кодировку");
+
+        JsonElement jsonElement = assertDoesNotThrow(()-> JsonParser.parseString(response.body()),
+                "Формат ответа не соответствует спецификации JSON");
+
+        assertTrue(jsonElement.isJsonArray(), "Ожидается JSON-массив");
+
+        if (jsonElement.isJsonArray()) {
+            List<Movie> receivedArrayMovies = gson.fromJson(response.body(), new MovieTypeToken().getType());
+            assertTrue(receivedArrayMovies.contains(gentlemen),
+                    "Полученный от сервера массив JSON не соответствует списку фильмов, отсортированному по заданному году");
+            assertTrue(receivedArrayMovies.contains(joker),
+                    "Полученный от сервера массив JSON не соответствует списку фильмов, отсортированному по заданному году");
+            assertFalse(receivedArrayMovies.contains(limitless),
+                    "Полученный от сервера массив JSON не соответствует списку фильмов, отсортированному по заданному году");
+        }
+    }
+
 
 }
 
