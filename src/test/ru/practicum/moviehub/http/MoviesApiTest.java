@@ -1,5 +1,6 @@
 package ru.practicum.moviehub.http;
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
 import com.google.gson.reflect.TypeToken;
 import ru.practicum.moviehub.api.ErrorResponse;
 import ru.practicum.moviehub.model.Movie;
@@ -78,7 +79,7 @@ public class MoviesApiTest {
     }
 
     @Test
-    void getMoviesFromMoviesStore_returnsJsonArray() throws Exception {
+    void getAllMoviesFromMoviesStore_returnsJsonArray() throws Exception {
         moviesStore.addMovie("Джентльмены", 2019);
         moviesStore.addMovie("Области тьмы", 2011);
         moviesStore.addMovie("Джокер", 2019);
@@ -510,6 +511,57 @@ public class MoviesApiTest {
         }
     }
 
+    @Test
+    void getMoviesByYear_whenNoMovies_returnsEmptyArray() throws Exception {
+        Movie gentlemen = new Movie("Джентльмены", 2019);
+        Movie joker = new Movie("Джокер", 2019);
+        Movie limitless = new Movie("Области тьмы", 2011);
+        moviesStore.addMovie(gentlemen);
+        moviesStore.addMovie(limitless);
+        moviesStore.addMovie(joker);
+
+        URI url = URI.create(SERVER_ADDRESS + "/movies?year=1900");
+        HttpRequest req = HttpRequest.newBuilder()
+                .GET()
+                .uri(url)
+                .version(HttpClient.Version.HTTP_1_1)
+                .header("Accept", "application/json")
+                .build();
+        HttpResponse.BodyHandler<String> responseBodyHandler = HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8);
+        HttpResponse<String> response = client.send(req, responseBodyHandler);
+
+        assertEquals(200, response.statusCode(), "GET /movies должен вернуть 200");
+
+        String contentTypeHeaderValue = response.headers().firstValue("Content-Type").orElse("");
+        assertEquals(CONTENT_TYPE, contentTypeHeaderValue,
+                "Content-Type должен содержать формат данных и кодировку");
+
+        JsonElement jsonElement = assertDoesNotThrow(()-> JsonParser.parseString(response.body()),
+                "Формат ответа не соответствует спецификации JSON");
+
+        assertTrue(jsonElement.isJsonArray(), "Ожидается JSON-массив");
+
+        if (jsonElement.isJsonArray()) {
+            assertTrue(jsonElement.getAsJsonArray().isEmpty(),"Полученный от сервера массив не пустой");
+        }
+    }
+
+    @Test
+    void getMoviesByWrongYear_returnsBadRequest_400() throws Exception {
+        URI url = URI.create(SERVER_ADDRESS + "/movies?year=BadYear");
+        HttpRequest req = HttpRequest.newBuilder()
+                .GET()
+                .uri(url)
+                .version(HttpClient.Version.HTTP_1_1)
+                .header("Accept", "application/json")
+                .build();
+        HttpResponse.BodyHandler<String> responseBodyHandler = HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8);
+        HttpResponse<String> response = client.send(req, responseBodyHandler);
+
+        assertEquals(400, response.statusCode(), "GET /movies должен вернуть 400");
+        assertEquals("Некорректный параметр запроса — 'year'", response.body(),
+                "Ответ сервера не соответствует спецификации");
+    }
 
 }
 

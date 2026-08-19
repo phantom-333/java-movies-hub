@@ -1,12 +1,21 @@
 package ru.practicum.moviehub.http;
 
+import com.google.gson.Gson;
 import com.sun.net.httpserver.HttpExchange;
+import ru.practicum.moviehub.api.MovieValidationException;
+import ru.practicum.moviehub.store.MoviesStore;
+
 import static java.net.HttpURLConnection.*;
 
 import java.io.IOException;
 import java.util.List;
 
 public class MoviesHttpHandler extends BaseHttpHandler {
+    private MoviesStore moviesStore;
+
+    public MoviesHttpHandler(MoviesStore moviesStore) {
+        this.moviesStore = moviesStore;
+    }
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
@@ -20,8 +29,12 @@ public class MoviesHttpHandler extends BaseHttpHandler {
                 break;
             case "POST":
                 if (!checkContentType(exchange)) return;
-                response = handlePostRequest(exchange);
-                statusCode = HTTP_CREATED;
+                try {
+                    response = handlePostRequest(exchange);
+                    statusCode = HTTP_CREATED;
+                } catch (MovieValidationException e) {
+
+                }
                 break;
             default:
                 sendNoContent(exchange, HTTP_BAD_METHOD);
@@ -32,12 +45,13 @@ public class MoviesHttpHandler extends BaseHttpHandler {
 
 
 
-    private static String handleGetRequest(HttpExchange exchange) {
-        return "[]";
+    private String handleGetRequest(HttpExchange exchange) {
+        Gson gson = new Gson();
+        return gson.toJson(moviesStore.getAllMovies());
     }
 
 
-    private static String handlePostRequest(HttpExchange httpExchange) throws IOException {
+    private String handlePostRequest(HttpExchange httpExchange) {
         /*
         String path = httpExchange.getRequestURI().getPath();
         // а из path — профессию и имя

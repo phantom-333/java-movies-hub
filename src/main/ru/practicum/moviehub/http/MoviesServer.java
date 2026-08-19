@@ -10,14 +10,10 @@ public class MoviesServer {
     private static final String END_POINT = "/movies";
     private static final int DEFAULT_PORT = 8080;
 
-    public MoviesServer() {
-        this(new MoviesStore(), DEFAULT_PORT);
-    }
-
     public MoviesServer(MoviesStore moviesStore, int port) {
         try {
             server = HttpServer.create(new InetSocketAddress(port), 0);
-            server.createContext(END_POINT, new MoviesHttpHandler());
+            server.createContext(END_POINT, new MoviesHttpHandler(moviesStore));
         } catch (IOException e) {
             throw new RuntimeException("Не удалось создать HTTP-сервер", e);
         }
