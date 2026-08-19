@@ -7,13 +7,12 @@ import java.net.InetSocketAddress;
 
 public class MoviesServer {
     private final HttpServer server;
-    private static final String END_POINT = "/movies";
     private static final int DEFAULT_PORT = 8080;
 
     public MoviesServer(MoviesStore moviesStore, int port) {
         try {
             server = HttpServer.create(new InetSocketAddress(port), 0);
-            server.createContext(END_POINT, new MoviesHttpHandler(moviesStore));
+            server.createContext(MoviesHttpHandler.END_POINT, new MoviesHttpHandler(moviesStore));
         } catch (IOException e) {
             throw new RuntimeException("Не удалось создать HTTP-сервер", e);
         }

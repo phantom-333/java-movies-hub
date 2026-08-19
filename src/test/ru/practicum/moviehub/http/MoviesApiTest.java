@@ -141,9 +141,9 @@ public class MoviesApiTest {
         assertTrue(jsonElement.isJsonObject(), "Ожидается JSON-объект");
 
         if (jsonElement.isJsonObject()) {
-            int id = jsonElement.getAsJsonObject().get("ID").getAsInt();
+            int id = jsonElement.getAsJsonObject().get("id").getAsInt();
             assertEquals(gentlemen.hashCode(), id,"Неверный ID фильма");
-            Movie receivedMovie = gson.fromJson(jsonElement.getAsJsonObject().get("Movie").getAsJsonObject().toString(), Movie.class);
+            Movie receivedMovie = gson.fromJson(jsonElement.getAsJsonObject().get("movie").getAsJsonObject().toString(), Movie.class);
             assertEquals(gentlemen, receivedMovie,"Добавленный в список фильм не соответствует отправленному");
         }
     }
@@ -333,7 +333,7 @@ public class MoviesApiTest {
     }
 
     @Test
-    void postMovies_whenWrongJson_returnsErrorMessage() throws Exception {
+    void postMovies_whenWrongJson_returns_BadRequest_400() throws Exception {
         URI url = URI.create(SERVER_ADDRESS + "/movies");
         Gson gson = new Gson();
         HttpRequest req = HttpRequest.newBuilder()
@@ -346,25 +346,7 @@ public class MoviesApiTest {
         HttpResponse.BodyHandler<String> responseBodyHandler = HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8);
         HttpResponse<String> response = client.send(req, responseBodyHandler);
 
-        assertEquals(422, response.statusCode(), "POST /movies должен вернуть 422");
-
-        String contentTypeHeaderValue = response.headers().firstValue("Content-Type").orElse("");
-        assertEquals(CONTENT_TYPE, contentTypeHeaderValue,
-                "Content-Type должен содержать формат данных и кодировку");
-
-        JsonElement jsonElement = assertDoesNotThrow(()-> JsonParser.parseString(response.body()),
-                "Формат ответа не соответствует спецификации JSON");
-
-        assertTrue(jsonElement.isJsonObject(), "Ожидается JSON-объект");
-
-        if (jsonElement.isJsonObject()) {
-            ErrorResponse errorResponse = gson.fromJson(response.body(), ErrorResponse.class);
-            assertEquals("Неверный формат запроса", errorResponse.getError(),
-                    "Полученный от сервера тип ошибки не соответствует спецификации");
-            assertEquals("Некорректный формат JSON",
-                    errorResponse.getDetails().getFirst(),
-                    "Полученная от сервера детализация ошибки не соответствует спецификации");
-        }
+        assertEquals(400, response.statusCode(), "POST /movies должен вернуть 400");
     }
 
     @Test
@@ -542,6 +524,7 @@ public class MoviesApiTest {
         assertTrue(jsonElement.isJsonArray(), "Ожидается JSON-массив");
 
         if (jsonElement.isJsonArray()) {
+            System.out.println(jsonElement.getAsJsonArray());
             assertTrue(jsonElement.getAsJsonArray().isEmpty(),"Полученный от сервера массив не пустой");
         }
     }

@@ -5,10 +5,8 @@ import ru.practicum.moviehub.api.MovieValidationException;
 import ru.practicum.moviehub.model.Movie;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class MoviesStore {
     private static final int MAX_TITLE_LENGTH = 100;
@@ -46,8 +44,18 @@ public class MoviesStore {
         addMovie(newMovie.getTitle(), newMovie.getYear());
     }
 
+    public List<Movie> getMoviesByYear(int year) {
+        return movies.values().stream()
+                .filter(movie -> movie.getYear() == year)
+                .collect(Collectors.toList());
+    }
+
     public List<Movie> getAllMovies() {
         return List.copyOf(movies.values());
+    }
+
+    public Map.Entry<Integer, Movie> getEntry(int id) {
+        return movies.entrySet().stream().filter(entry -> entry.getKey() == id).findFirst().get();
     }
 
     public Optional<ErrorResponse> getErrorResponse() {
@@ -58,8 +66,8 @@ public class MoviesStore {
         movies.clear();
     }
 
-    public Movie getMovieById(int id) {
-        return movies.get(id);
+    public Optional<Movie> getMovieById(int id) {
+        return Optional.ofNullable(movies.get(id));
     }
 
 }
