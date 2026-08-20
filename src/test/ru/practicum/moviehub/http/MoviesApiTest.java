@@ -524,7 +524,6 @@ public class MoviesApiTest {
         assertTrue(jsonElement.isJsonArray(), "Ожидается JSON-массив");
 
         if (jsonElement.isJsonArray()) {
-            System.out.println(jsonElement.getAsJsonArray());
             assertTrue(jsonElement.getAsJsonArray().isEmpty(),"Полученный от сервера массив не пустой");
         }
     }

@@ -70,4 +70,8 @@ public class MoviesStore {
         return Optional.ofNullable(movies.get(id));
     }
 
+    public boolean deleteMovieById(int id) {
+        return movies.remove(id) != null;
+    }
+
 }

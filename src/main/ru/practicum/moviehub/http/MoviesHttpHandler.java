@@ -5,7 +5,7 @@ import com.google.gson.JsonSyntaxException;
 import com.sun.net.httpserver.HttpExchange;
 import ru.practicum.moviehub.api.MovieNotFound;
 import ru.practicum.moviehub.api.MovieValidationException;
-import ru.practicum.moviehub.api.ParseNumberError;
+import ru.practicum.moviehub.api.RequestFormatError;
 import ru.practicum.moviehub.model.Movie;
 import ru.practicum.moviehub.store.MoviesStore;
 
@@ -29,12 +29,12 @@ public class MoviesHttpHandler extends BaseHttpHandler {
         String response;
         int statusCode;
         String method = exchange.getRequestMethod();
-        switch(method) {
+        switch (method) {
             case "GET":
                 try {
                     response = handleGetRequest(exchange);
                     statusCode = HTTP_OK;
-                } catch (ParseNumberError e) {
+                } catch (RequestFormatError e) {
                     response = e.getMessage();
                     statusCode = HTTP_BAD_REQUEST;
                 } catch (MovieNotFound e) {
@@ -64,6 +64,19 @@ public class MoviesHttpHandler extends BaseHttpHandler {
                     return;
                 }
                 break;
+            case "DELETE":
+                try {
+                    handleDeleteRequest(exchange);
+                    sendNoContent(exchange, HTTP_NO_CONTENT);
+                    return;
+                } catch (RequestFormatError e) {
+                    response = e.getMessage();
+                    statusCode = HTTP_BAD_REQUEST;
+                } catch (MovieNotFound e) {
+                    response = e.getMessage();
+                    statusCode = HTTP_NOT_FOUND;
+                }
+                break;
             default:
                 sendNoContent(exchange, HTTP_BAD_METHOD);
                 return;
@@ -71,10 +84,11 @@ public class MoviesHttpHandler extends BaseHttpHandler {
         sendJson(exchange, statusCode, response);
     }
 
-    private String handleGetRequest(HttpExchange exchange) throws ParseNumberError, MovieNotFound {
+    private String handleGetRequest(HttpExchange exchange) throws RequestFormatError, MovieNotFound {
         Gson gson = new Gson();
         String path = exchange.getRequestURI().getPath();
-        if (END_POINT.equals(path)) {
+        String query = exchange.getRequestURI().getQuery();
+        if (END_POINT.equals(path) && query == null) {
             return gson.toJson(moviesStore.getAllMovies());
         }
         String[] endpointParts = path.split("/");
@@ -83,7 +97,7 @@ public class MoviesHttpHandler extends BaseHttpHandler {
             try {
                 id = Integer.parseInt(endpointParts[PARTS_NUM_FOR_GET_ID_MOVIE]);
             } catch (NumberFormatException e) {
-                throw new ParseNumberError("Некорректный ID");
+                throw new RequestFormatError("Некорректный ID");
             }
             Optional<Movie> movieOpt = moviesStore.getMovieById(id);
             if (movieOpt.isPresent()) {
@@ -92,39 +106,18 @@ public class MoviesHttpHandler extends BaseHttpHandler {
                 throw new MovieNotFound("Фильм не найден");
             }
         } else {
-            String[] queryParts = exchange.getRequestURI().getQuery().split("=");
+            String[] queryParts = query.split("=");
             if (queryParts.length == 2 && queryParts[0].equals("year")) {
                 int year;
                 try {
                     year = Integer.parseInt(queryParts[1]);
                 } catch (NumberFormatException e) {
-                    throw new ParseNumberError("Некорректный параметр запроса — 'year'");
+                    throw new RequestFormatError("Некорректный параметр запроса — 'year'");
                 }
-                System.out.println(moviesStore.getMoviesByYear(year));
                 return gson.toJson(moviesStore.getMoviesByYear(year));
             }
+            throw new RequestFormatError("Некорректный параметр запроса — 'year'");
         }
-        return "[]";
-        /*
-        String name = path.split("/")[3];
-
-        // извлеките тело запроса
-        InputStream inputStream = httpExchange.getRequestBody();
-        String body = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
-
-        // объедините полученные данные из тела и пути запроса
-        String response = body + ", " + profession + " " + name + "! ";
-
-        // извлеките заголовок и в зависимости от условий дополните ответ
-        List<String> wishGoodDay = httpExchange.getRequestHeaders().get("X-Wish-Good-Day");
-        // верните полученную строку ответа
-        if (wishGoodDay.size() == 1 && wishGoodDay.get(0).equals("true")) {
-            response += "Хорошего дня!";
-        }
-        return response;
-        */
-
-
     }
 
     private String handlePostRequest(HttpExchange exchange) throws IOException, MovieValidationException {
@@ -135,9 +128,27 @@ public class MoviesHttpHandler extends BaseHttpHandler {
         return gson.toJson(responsePost);
     }
 
+    private void handleDeleteRequest(HttpExchange exchange) throws RequestFormatError, MovieNotFound {
+        String path = exchange.getRequestURI().getPath();
+        String[] endpointParts = path.split("/");
+        if (endpointParts.length <= PARTS_NUM_FOR_GET_ID_MOVIE) {
+            throw new RequestFormatError("Некорректный формат запроса на удаление");
+        }
+        int id;
+        try {
+            id = Integer.parseInt(endpointParts[PARTS_NUM_FOR_GET_ID_MOVIE]);
+        } catch (NumberFormatException e) {
+            throw new RequestFormatError("Некорректный ID");
+        }
+        if (!moviesStore.deleteMovieById(id)) {
+            throw new MovieNotFound("Фильм не найден");
+        }
+    }
+
     private static class ResponsePost {
         public int id;
         public Movie movie;
+
         public ResponsePost(int id, Movie movie) {
             this.id = id;
             this.movie = movie;
