@@ -1,4 +1,5 @@
 package ru.practicum.moviehub.http;
+
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import ru.practicum.moviehub.api.ErrorResponse;
@@ -16,10 +17,10 @@ import java.util.List;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
-import static org.junit.jupiter.api.Assertions.*;
-import org.junit.jupiter.api.*;
 
-class MovieTypeToken extends TypeToken<List<Movie>> {}
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.*;
 
 public class MoviesApiTest {
     private static final int DEFAULT_PORT = 8080;
@@ -44,11 +45,6 @@ public class MoviesApiTest {
         moviesStore.clear();
     }
 
-    @AfterEach
-    void afterEach() {
-
-    }
-
     @AfterAll
     static void afterAll() {
         server.stop();
@@ -58,11 +54,11 @@ public class MoviesApiTest {
     void getMovies_whenEmpty_returnsEmptyArray() throws Exception {
         URI url = URI.create(SERVER_ADDRESS + "/movies");
         HttpRequest req = HttpRequest.newBuilder()
-                            .GET()
-                            .uri(url)
-                            .version(HttpClient.Version.HTTP_1_1)
-                            .header("Accept", "application/json")
-                            .build();
+                .GET()
+                .uri(url)
+                .version(HttpClient.Version.HTTP_1_1)
+                .header("Accept", "application/json")
+                .build();
         HttpResponse.BodyHandler<String> responseBodyHandler = HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8);
         HttpResponse<String> response = client.send(req, responseBodyHandler);
 
@@ -99,7 +95,7 @@ public class MoviesApiTest {
         assertEquals(CONTENT_TYPE, contentTypeHeaderValue,
                 "Content-Type должен содержать формат данных и кодировку");
 
-        JsonElement jsonElement = assertDoesNotThrow(()-> JsonParser.parseString(response.body()),
+        JsonElement jsonElement = assertDoesNotThrow(() -> JsonParser.parseString(response.body()),
                 "Формат ответа не соответствует спецификации JSON");
 
         assertTrue(jsonElement.isJsonArray(), "Ожидается JSON-массив");
@@ -134,16 +130,16 @@ public class MoviesApiTest {
         assertEquals(CONTENT_TYPE, contentTypeHeaderValue,
                 "Content-Type должен содержать формат данных и кодировку");
 
-        JsonElement jsonElement = assertDoesNotThrow(()-> JsonParser.parseString(response.body()),
+        JsonElement jsonElement = assertDoesNotThrow(() -> JsonParser.parseString(response.body()),
                 "Формат ответа не соответствует спецификации JSON");
 
         assertTrue(jsonElement.isJsonObject(), "Ожидается JSON-объект");
 
         if (jsonElement.isJsonObject()) {
             int id = jsonElement.getAsJsonObject().get("id").getAsInt();
-            assertEquals(gentlemen.hashCode(), id,"Неверный ID фильма");
+            assertEquals(gentlemen.hashCode(), id, "Неверный ID фильма");
             Movie receivedMovie = gson.fromJson(jsonElement.getAsJsonObject().get("movie").getAsJsonObject().toString(), Movie.class);
-            assertEquals(gentlemen, receivedMovie,"Добавленный в список фильм не соответствует отправленному");
+            assertEquals(gentlemen, receivedMovie, "Добавленный в список фильм не соответствует отправленному");
         }
     }
 
@@ -208,7 +204,7 @@ public class MoviesApiTest {
         assertEquals(CONTENT_TYPE, contentTypeHeaderValue,
                 "Content-Type должен содержать формат данных и кодировку");
 
-        JsonElement jsonElement = assertDoesNotThrow(()-> JsonParser.parseString(response.body()),
+        JsonElement jsonElement = assertDoesNotThrow(() -> JsonParser.parseString(response.body()),
                 "Формат ответа не соответствует спецификации JSON");
 
         assertTrue(jsonElement.isJsonObject(), "Ожидается JSON-объект");
@@ -244,7 +240,7 @@ public class MoviesApiTest {
         assertEquals(CONTENT_TYPE, contentTypeHeaderValue,
                 "Content-Type должен содержать формат данных и кодировку");
 
-        JsonElement jsonElement = assertDoesNotThrow(()-> JsonParser.parseString(response.body()),
+        JsonElement jsonElement = assertDoesNotThrow(() -> JsonParser.parseString(response.body()),
                 "Формат ответа не соответствует спецификации JSON");
 
         assertTrue(jsonElement.isJsonObject(), "Ожидается JSON-объект");
@@ -280,7 +276,7 @@ public class MoviesApiTest {
         assertEquals(CONTENT_TYPE, contentTypeHeaderValue,
                 "Content-Type должен содержать формат данных и кодировку");
 
-        JsonElement jsonElement = assertDoesNotThrow(()-> JsonParser.parseString(response.body()),
+        JsonElement jsonElement = assertDoesNotThrow(() -> JsonParser.parseString(response.body()),
                 "Формат ответа не соответствует спецификации JSON");
 
         assertTrue(jsonElement.isJsonObject(), "Ожидается JSON-объект");
@@ -316,7 +312,7 @@ public class MoviesApiTest {
         assertEquals(CONTENT_TYPE, contentTypeHeaderValue,
                 "Content-Type должен содержать формат данных и кодировку");
 
-        JsonElement jsonElement = assertDoesNotThrow(()-> JsonParser.parseString(response.body()),
+        JsonElement jsonElement = assertDoesNotThrow(() -> JsonParser.parseString(response.body()),
                 "Формат ответа не соответствует спецификации JSON");
 
         assertTrue(jsonElement.isJsonObject(), "Ожидается JSON-объект");
@@ -372,7 +368,7 @@ public class MoviesApiTest {
         assertEquals(CONTENT_TYPE, contentTypeHeaderValue,
                 "Content-Type должен содержать формат данных и кодировку");
 
-        JsonElement jsonElement = assertDoesNotThrow(()-> JsonParser.parseString(response.body()),
+        JsonElement jsonElement = assertDoesNotThrow(() -> JsonParser.parseString(response.body()),
                 "Формат ответа не соответствует спецификации JSON");
 
         assertTrue(jsonElement.isJsonObject(), "Ожидается JSON-объект");
@@ -476,7 +472,7 @@ public class MoviesApiTest {
         assertEquals(CONTENT_TYPE, contentTypeHeaderValue,
                 "Content-Type должен содержать формат данных и кодировку");
 
-        JsonElement jsonElement = assertDoesNotThrow(()-> JsonParser.parseString(response.body()),
+        JsonElement jsonElement = assertDoesNotThrow(() -> JsonParser.parseString(response.body()),
                 "Формат ответа не соответствует спецификации JSON");
 
         assertTrue(jsonElement.isJsonArray(), "Ожидается JSON-массив");
@@ -517,13 +513,13 @@ public class MoviesApiTest {
         assertEquals(CONTENT_TYPE, contentTypeHeaderValue,
                 "Content-Type должен содержать формат данных и кодировку");
 
-        JsonElement jsonElement = assertDoesNotThrow(()-> JsonParser.parseString(response.body()),
+        JsonElement jsonElement = assertDoesNotThrow(() -> JsonParser.parseString(response.body()),
                 "Формат ответа не соответствует спецификации JSON");
 
         assertTrue(jsonElement.isJsonArray(), "Ожидается JSON-массив");
 
         if (jsonElement.isJsonArray()) {
-            assertTrue(jsonElement.getAsJsonArray().isEmpty(),"Полученный от сервера массив не пустой");
+            assertTrue(jsonElement.getAsJsonArray().isEmpty(), "Полученный от сервера массив не пустой");
         }
     }
 
