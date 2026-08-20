@@ -26,11 +26,11 @@ public class MoviesStore {
         } else if (title.length() > MAX_TITLE_LENGTH) {
             details.add("Название фильма должно быть не длиннее " + MAX_TITLE_LENGTH + " символов");
         }
-        int max_year_release = LocalDate.now().getYear() + 1;
+        int maxYearRelease = LocalDate.now().getYear() + 1;
         if (year < FIRST_MOVIE_YEAR) {
             details.add("Год выпуска фильма не может быть ранее " + FIRST_MOVIE_YEAR + " года");
         } else if (year > (LocalDate.now().getYear() + 1)) {
-            details.add("Год выпуска фильма не должен быть позднее " + max_year_release + " года");
+            details.add("Год выпуска фильма не должен быть позднее " + maxYearRelease + " года");
         }
         if (!details.isEmpty()) {
             errorResponse = new ErrorResponse("Ошибка валидации", List.copyOf(details));
@@ -62,7 +62,7 @@ public class MoviesStore {
         return Optional.ofNullable(errorResponse);
     }
 
-    public void clear(){
+    public void clear() {
         movies.clear();
     }
 
