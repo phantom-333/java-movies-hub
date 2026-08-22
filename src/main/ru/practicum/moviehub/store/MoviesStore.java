@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 public class MoviesStore {
     private static final int MAX_TITLE_LENGTH = 100;
     private static final int FIRST_MOVIE_YEAR = 1888;
+    private static final int MAX_MOVIE_YEAR_FROM_NOW = 1;
     private ErrorResponse errorResponse;
     private HashMap<Integer, Movie> movies;
 
@@ -23,13 +24,13 @@ public class MoviesStore {
         ArrayList<String> details = new ArrayList<>();
         if (title.isBlank()) {
             details.add("Название фильма не должно быть пустым");
-        } else if (title.length() > MAX_TITLE_LENGTH) {
+        } else if (MAX_TITLE_LENGTH <= title.length()) {
             details.add("Название фильма должно быть не длиннее " + MAX_TITLE_LENGTH + " символов");
         }
-        int maxYearRelease = LocalDate.now().getYear() + 1;
-        if (year < FIRST_MOVIE_YEAR) {
+        int maxYearRelease = LocalDate.now().getYear() + MAX_MOVIE_YEAR_FROM_NOW;
+        if (FIRST_MOVIE_YEAR > year) {
             details.add("Год выпуска фильма не может быть ранее " + FIRST_MOVIE_YEAR + " года");
-        } else if (year > (LocalDate.now().getYear() + 1)) {
+        } else if (maxYearRelease < year) {
             details.add("Год выпуска фильма не должен быть позднее " + maxYearRelease + " года");
         }
         if (!details.isEmpty()) {

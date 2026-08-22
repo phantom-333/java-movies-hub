@@ -19,6 +19,10 @@ public class MoviesHttpHandler extends BaseHttpHandler {
     public static final String END_POINT = "/movies";
     private static final int PARTS_NUM_FOR_GET_ID_MOVIE = 2;
     private static final int HTTP_UNPROCESSABLE_ENTITY = 422;
+    private static final int MAX_QUERY_PARTS = 2;
+    private static final int QUERY_KEY_INDEX = 0;
+    private static final int QUERY_VALUE_INDEX = 1;
+    private static final String QUERY_STR = "year";
 
     public MoviesHttpHandler(MoviesStore moviesStore) {
         this.moviesStore = moviesStore;
@@ -107,10 +111,10 @@ public class MoviesHttpHandler extends BaseHttpHandler {
             }
         } else {
             String[] queryParts = query.split("=");
-            if (queryParts.length == 2 && queryParts[0].equals("year")) {
+            if (queryParts.length == MAX_QUERY_PARTS && QUERY_STR.equals(queryParts[QUERY_KEY_INDEX])) {
                 int year;
                 try {
-                    year = Integer.parseInt(queryParts[1]);
+                    year = Integer.parseInt(queryParts[QUERY_VALUE_INDEX]);
                 } catch (NumberFormatException e) {
                     throw new RequestFormatError("Некорректный параметр запроса — 'year'");
                 }
@@ -144,15 +148,4 @@ public class MoviesHttpHandler extends BaseHttpHandler {
             throw new MovieNotFound("Фильм не найден");
         }
     }
-
-    private static class ResponsePost {
-        public int id;
-        public Movie movie;
-
-        public ResponsePost(int id, Movie movie) {
-            this.id = id;
-            this.movie = movie;
-        }
-    }
-
 }
